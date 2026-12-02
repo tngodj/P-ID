@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>P&ID도면실무 CBT</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--tx:#1c1e21;--sub:#6b7280;--ac:#1f6fb2;--ok:#1a8a4a;--no:#c62828;--bd:#d9dde3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17191c;--card:#23262b;--tx:#eceef1;--sub:#9aa1ab;--ac:#5aa7e6;--ok:#4cc27d;--no:#ef6a6a;--bd:#3a3e45}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.5}
+.w{max-width:640px;margin:0 auto;padding:16px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:12px}
+h1{font-size:22px;margin:8px 0}.s{color:var(--sub);font-size:13px}
+button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;width:100%;text-align:left;margin-top:8px}
+button.p{background:var(--ac);color:#fff;border:0;text-align:center;font-weight:600}
+button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--card))}
+button.no{border-color:var(--no);background:color-mix(in srgb,var(--no) 15%,var(--card))}
+.q{font-size:17px;font-weight:600}.i{vertical-align:middle;margin:4px 6px;color:var(--tx)}
+.bar{height:6px;background:var(--bd);border-radius:3px;margin-bottom:12px}.bar i{display:block;height:100%;background:var(--ac);border-radius:3px}
+.ex{margin-top:12px;padding:12px;border-radius:10px;background:var(--bg);font-size:14px}
+svg text{font-family:inherit;font-weight:700}
+</style></head><body><div class="w" id="app"></div>
+<script>
+const B=(a,b)=>`<svg class="i" width="48" height="48" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="2"/>${b?`<text x="24" y="21" font-size="13" text-anchor="middle" fill="currentColor">${a}</text><text x="24" y="37" font-size="13" text-anchor="middle" fill="currentColor">${b}</text>`:`<text x="24" y="29" font-size="14" text-anchor="middle" fill="currentColor">${a.replace("_","/")}</text>`}</svg>`;
+const M={E:"M55 5V29M55 5h10M55 17h10M55 29h10",H:"M60 17V30H74",A:"M48 30L60 4L72 30",X:"M50 5L70 29M70 5L50 29",R:"M46 29L62 5M56 29L72 5",h:"M52 30L68 4",a:"M48 30L60 4M58 30L70 4",e:"",x:"M50 5L70 29M70 5L50 29",r:"M44 17q8-16 16 0t16 0"};
+const S=k=>`<svg class="i" width="120" height="34" viewBox="0 0 120 34"><path d="M0 17H120${k=="r"?"":""}" stroke="currentColor" stroke-width="2" fill="none"${k=="e"?' stroke-dasharray="6 4"':''}/><path d="${M[k]}" stroke="currentColor" stroke-width="2" fill="none"/></svg>`;
+const V=`<svg class="i" width="70" height="64" viewBox="0 0 70 64"><path d="M0 48H10M60 48H70M10 38L35 48L10 58ZM60 38L35 48L60 58ZM35 48V30M18 30a17 14 0 0 1 34 0Z" stroke="currentColor" stroke-width="2" fill="none"/></svg>`;
+const T=t=>t.replace(/\{B:(\w+)\/(\w*)\}/g,(m,a,b)=>B(a.replace("_","/"),b)).replace(/\{S:(\w)\}/g,(m,k)=>S(k)).replace("{V}",V).replace("{D}",S("E")+B("I/P","")+S("A")+V);
+const Q=(q,a,w,e,s)=>({q,a,w,e,s});
+const L=[
+Q("제어에서 제어하고자 하는 대상을 ( ), 제어동작을 수행하는 장치를 ( )라고 한다.","플랜트, 제어기",["제어기, 플랜트","센서, 액추에이터","액추에이터, 센서"],"제어는 대상시스템의 상태나 출력이 원하는 특성을 따라가도록 입력신호를 적절히 조절하는 방법이다.","2장 p1"),
+Q("제어시스템의 연결방식 두 가지는?","개로(open-loop), 폐로(closed-loop)",["직렬, 병렬","개로, 직렬","폐로, 병렬"],"개로(open-loop) 제어시스템과 폐로(closed-loop) 제어시스템이 있다.","2장 p1"),
+Q("제어목표 중 가장 중요한 목표는?","안정성(stability)",["명령추종","외란제거","잡음축소"],"제어목표 4가지는 안정성(가장 중요), 명령추종, 외란제거, 잡음축소이다.","2장 p1"),
+Q("다음 중 제어목표가 아닌 것은?","원가절감",["명령추종(command following)","외란제거(disturbance rejection)","잡음축소(noise reduction)"],"제어목표는 안정성, 명령추종, 외란제거, 잡음축소이다.","2장 p1"),
+Q("제어공학이 기반기술로 더 큰 역할을 맡게 될 미래산업분야로 제시되지 않은 것은?","농업",["우주","통신","환경·생명"],"공정과 시스템이 대형화·고도화됨에 따라 우주·통신·환경·생명 분야에서 역할이 커진다.","2장 p1"),
+Q("기계나 설비가 목적에 알맞은 동작을 하도록 조절하는 것은?","제어",["제어기","액추에이터","센서"],"제어는 조절하는 행위, 제어기는 사람의 두뇌 역할을 하는 장치이다.","2장 p2"),
+Q("제어기의 역할로 옳지 않은 것은?","동력을 발생시켜 기계를 직접 구동한다",["입력신호에 대한 분석 및 최적화","센서신호 및 운영자 명령에 대한 연산처리","구동기 오차에 대한 피드백 및 미세제어"],"제어기는 연산처리, 액추에이터 동작신호 송출, 피드백 및 미세제어를 한다. 구동 자체는 액추에이터가 한다.","2장 p2"),
+Q("제어기 블록의 올바른 흐름은?","센서 → 제어기 → 액추에이터 → 작동 (운영자는 제어기에 명령, 결과는 피드백)",["센서 → 액추에이터 → 제어기 → 작동","제어기 → 센서 → 작동 → 액추에이터","운영자 → 액추에이터 → 제어기 → 센서"],"센서 → 제어기 → 액추에이터 → 작동 순이며 운영자가 제어기에 명령하고 피드백이 돌아온다.","2장 p2"),
+Q("기계장비에서의 제어기 구성은?","모션제어기 + 모터드라이브",["센서 + 액추에이터","PC + 서보모터","모션제어기 + 센서"],"PC with Motion Controller → Servo Drive → Servo Motor 구성이다.","2장 p2"),
+Q("공압식 액추에이터의 특징으로 옳지 않은 것은?","고출력이며 정밀도가 높다",["구조가 간단하고 고장률이 낮다","작동속도가 빠르고 가격이 저렴하다","공기가 압축성이라 출력이 작고 정밀도가 떨어진다"],"공압식 장점: 구조간단, 고장률 낮음, 작동속도 빠름, 가격 저렴. 단점: 공기가 압축성이라 출력 작고 정밀도 떨어짐.","2장 p3"),
+Q("유압식 액추에이터의 특징으로 옳은 것은?","고속동작·고출력이나 사고 위험성, 제어 어려움, 가격이 비쌈",["구조 간단, 가격 저렴, 출력 작음","고정도, 속도·출력 조절 쉬움, 원격제어 가능","작동속도 늦고 구조가 복잡해 고장이 많음"],"유압식: 고속동작·고출력(표의 장점에 소요공간 큼도 기재). 단점은 사고의 위험성, 제어 어려움, 가격이 비쌈.","2장 p3"),
+Q("전동식 액추에이터의 특징으로 옳은 것은?","고정도, 속도·출력 조절 쉬움, 장거리 원격제어 가능하나 가격이 비싸고 작동속도 느리며 구조 복잡",["고속·고출력이지만 사고 위험성이 있음","구조 간단, 고장률 낮고 가격 저렴","공기가 압축성이라 정밀도 떨어짐"],"전동식 단점: 가격 비쌈, 작동속도 늦음, 구조복잡해 고장 많고 수리 어려움.","2장 p3"),
+Q("액추에이터를 선정할 때 고려사항이 아닌 것은?","외관 디자인",["사용목적·용도","제어성·안전성","원가"],"사용목적, 용도, 제어성, 안전성, 원가 등을 고려하여 선정한다.","2장 p3"),
+Q("PID제어기에 대한 설명으로 옳은 것은?","구조가 간단하고 성능이 우수하며 이득 조정이 비교적 쉬워 산업현장의 약 80% 이상을 차지한다",["구조가 복잡하지만 정밀해 산업현장의 20% 정도에서 쓰인다","P, I, D를 반드시 세 가지 모두 결합해서만 사용한다","제어이득 조정이 매우 어렵다"],"비례·적분·미분제어를 단독으로 쓰거나 두 가지 이상 결합해서 사용한다.","3장 p1"),
+Q("PID제어기에서 반드시 사용하는 가장 기본적인 제어는?","비례(P)제어",["적분(I)제어","미분(D)제어","적분+미분 제어"],"비례제어가 기본이며, 이것만으로는 정상상태 오차가 발생할 수 있다.","3장 p1"),
+Q("정상상태 오차를 없애는 데 사용하지만 잘못 조정하면 시스템이 불안해지고 반응이 느려지는 제어는?","적분(I)제어",["비례(P)제어","미분(D)제어","개로제어"],"적분(Integral)제어에 대한 설명이다.","3장 p1"),
+Q("예측기능이 있어 응답속도를 빠르게 하지만, 잡음이 있으면 미분값이 커져 나쁜 영향을 주는 제어는?","미분(D)제어",["비례(P)제어","적분(I)제어","P+I 제어"],"미분(Derivative)제어. 잘 활용하면 안정성에도 기여한다.","3장 p1"),
+Q("P, I, D의 영문 이름으로 옳은 것은?","Proportional, Integral, Derivative",["Power, Integral, Differential","Proportional, Inverse, Derivative","Position, Integral, Derivative"],"비례(Proportional), 적분(Integral), 미분(Derivative)","3장 p1"),
+Q("P&ID의 풀네임은?","Piping(Process) and Instrumentation Diagram",["Process and Instrument Drawing","Pipe and Indicator Diagram","Pressure and Instrumentation Display"],"P&ID는 Piping(Process) and Instrumentation Diagram이다.","4장 p1"),
+Q("P&ID에 대한 설명으로 옳은 것은?","기체 또는 액체를 다루는 공장에서 이용하며, 설치 위치·기능·계기 상호간 연계 상태를 나타낸 생산공정의 전반적 또는 상세 흐름 도면",["고체 부품 조립 공정에서만 쓰는 배선도","전기회로의 결선만 나타낸 도면","기계 부품의 치수를 나타낸 도면"],"공정 구성 기기 또는 계기 등의 설치 위치·기능, 계기 상호간의 연계 상태 등을 나타낸 도면이다.","4장 p1"),
+Q("변량기호 A, F, P, T의 의미로 옳은 것은?","A 성분, F 유량, P 압력, T 온도",["A 압력, F 유량, P 성분, T 온도","A 성분, F 온도, P 유량, T 압력","A 유량, F 성분, P 온도, T 압력"],"변량기호 예시: A 성분, F 유량, P 압력, T 온도","4장 p2"),
+Q("변량기호 L, D, V, Z, W의 의미로 옳은 것은?","L 레벨, D 밀도, V 점도, Z 위치·개도, W 중량·힘",["L 밀도, D 레벨, V 점도, Z 중량, W 위치","L 레벨, D 점도, V 밀도, Z 위치·개도, W 중량·힘","L 점도, D 밀도, V 레벨, Z 중량·힘, W 위치"],"변량기호 예시(2p)에서 V는 점도이다. 문자기호표(6p)에서는 V가 Vibration, Mechanical Analysis로 나온다.","4장 p2"),
+Q("계기 기능기호 I, R, C, T, Q의 의미로 옳은 것은?","I 지시, R 기록, C 조절, T 전송, Q 적산",["I 지시, R 조절, C 기록, T 전송, Q 적산","I 기록, R 지시, C 조절, T 적산, Q 전송","I 지시, R 기록, C 전송, T 조절, Q 스위치"],"계기 기능기호: I 지시, R 기록, C 조절, T 전송, Q 적산","4장 p3"),
+Q("계기 기능기호 S, A, E, V의 의미로 옳은 것은?","S 스위치, A 경보, E 검출(Element), V 밸브의 조작",["S 경보, A 스위치, E 검출, V 밸브의 조작","S 스위치, A 경보, E 전송, V 지시","S 검출, A 경보, E 스위치, V 기록"],"S 스위치, A 경보, E 검출(Element), V 밸브의 조작","4장 p3"),
+Q("계기의 기능이 2개 이상일 때 나열 순서로 옳은 것은?","I, B, R, X, Y, C, T, Q, U, S, Z, A, K, V",["I, R, C, T, Q, S, A, E, V","V, K, A, Z, S, U, Q, T, C, Y, X, R, B, I","C, I, R, T, Q, B, X, Y, U, S, Z, A, K, V"],"나열 순서: I, B, R, X, Y, C, T, Q, U, S, Z, A, K, V","4장 p3"),
+Q("개별기호를 사용하는 대표적인 방법으로 옳지 않은 것은?","변량 종류가 달라도 모든 계기에 동일한 번호를 부여한다",["변량마다 일련번호를 부여한다 (FT-001, FT-002…)","공장 또는 계통마다 일련번호를 부여한다 (FT-A01, FT-B01…)","상호 연계 계기나 동일 측정개소에는 동일한 개별번호를 부여한다 (FT-01, FIC-01, FV-01)"],"세 가지 방법: 변량별 일련번호, 공장·계통별 일련번호, 연계 계기 동일 번호","4장 p4"),
+Q("문자기호는 무엇으로 구별되는가?","변량기호와 계기 기능기호",["변량기호와 그림기호","기능기호와 신호기호","개별기호와 그림기호"],"문자기호는 변량기호와 계기 기능기호로 구별하고, 뒤에 개별기호(번호)를 붙인다.","4장 p7"),
+Q("{B:FI/01} 의 의미는? (변량기호 F, 기능기호 I, 개별기호 01)","유량 지시계 1번",["유량 조절계 1번","압력 지시계 1번","유량 전송기 1번"],"F=유량(변량), I=지시(기능), 01=개별번호","4장 p7"),
+Q("{B:LIC/12} 의 의미는? (기능기호1 I, 기능기호2 C, 개별기호 12)","레벨 지시 조절계 12번",["레벨 기록 조절계 12번","유량 지시 조절계 12번","레벨 검출기 12번"],"L=레벨, I=지시, C=조절, 12=개별번호","4장 p7"),
+Q("{B:TE/03} 의 의미는? (변량기호 T, 기능기호 E, 개별기호 03)","온도 검출기 3번",["온도 전송기 3번","온도 지시계 3번","온도 조절계 3번"],"T=온도, E=검출(Element), 03=개별번호","4장 p7"),
+Q("문자기호표에서 변량(첫 글자)이 Voltage이고 기능(후속 글자)이 Sensor(Primary Element)인 문자는?","E",["I","V","S"],"E: 변량 Voltage, 기능 Sensor(Primary Element)","4장 p5"),
+Q("문자기호표(A~N)에 대한 설명으로 옳은 것은?","K: 변량 Time·Time Schedule, 수정 Time Rate of Change, 출력기능 Control Station",["J: 변량 Time, 수정 Scan","H: 변량 High, 후속 수정 Hand","G: 변량 Glass, 후속 수정 High"],"J는 변량 Power·수정 Scan, H는 변량 Hand·후속 수정 High, G는 변량 User’s Choice·기능 Glass Viewing Device","4장 p5"),
+Q("문자기호표(A~N)에 대한 설명으로 옳은 것은?","A: 변량 Analysis·기능 Alarm, B: Burner·Combustion, C: 출력기능 Control, D: 수정 Differential",["A: 변량 Alarm, C: 변량 Control","B: 기능 Alarm, D: 변량 Differential","C: 수정 Control, D: 기능 Sensor"],"A Analysis/Alarm, B Burner·Combustion, C User’s Choice/Control, D User’s Choice/Differential(수정)","4장 p5"),
+Q("문자기호표(A~N)에 대한 설명으로 옳은 것은?","F: Flow Rate(수정 Ratio), I: Current(기능 Indicate), L: Level(기능 Light, 수정 Low), M: 수정 Momentary·Middle/Intermediate",["F: Flow Rate(기능 Ratio), I: Current(기능 Alarm)","L: Light(변량), M: Middle(변량)","I: Voltage, E: Current"],"I는 변량 Current(Electrical)·기능 Indicate, L은 변량 Level·기능 Light·수정 Low, M은 수정 Momentary·Middle/Intermediate","4장 p5"),
+Q("문자기호표(O~T)에 대한 설명으로 옳은 것은?","O: 기능 Orifice·Restriction, P: Pressure·Vacuum(변량)·Point(Test Connection), Q: Quantity·Integrate·Totalize, R: Radiation·Record",["O: 변량 Orifice, P: 기능 Pressure","Q: Quantity·기능 Record, R: Radiation·기능 Integrate","P: 변량 Point, Q: 변량 Integrate"],"O User’s Choice/Orifice·Restriction, P Pressure·Vacuum/Point, Q Quantity/Integrate·Totalize, R Radiation/Record","4장 p6"),
+Q("문자기호표에 대한 설명으로 옳은 것은?","S: Speed·Frequency(수정 Safety, 출력 Switch), T: Temperature(출력 Transmit), U: Multivariable(Multifunction)",["S: 출력 Safety, T: 출력 Switch","T: Temperature(출력 Time), U: Multifunction(변량)","S: Speed(출력 Transmit), U: Unclassified"],"S Speed·Frequency/수정 Safety/출력 Switch, T Temperature/출력 Transmit, U Multivariable/Multifunction","4장 p6"),
+Q("문자기호표에 대한 설명으로 옳은 것은?","V: Vibration·Mechanical Analysis(출력 Valve·Damper·Louver), W: Weight·Force(기능 Well), X: Unclassified(수정 X Axis)",["V: 출력 Vibration, W: 출력 Well","W: Weight(수정 Well), X: Unclassified(수정 Y Axis)","V: Valve(변량), X: Well"],"V Vibration/Valve·Damper·Louver, W Weight·Force/Well, X Unclassified/X Axis","4장 p6"),
+Q("문자기호표에 대한 설명으로 옳은 것은?","Y: Event·State·Presence(수정 Y Axis, 출력 Relay·Compute·Convert), Z: Position·Dimension(수정 Z Axis, 출력 Driver·Actuator·Unclassified Final Control Element)",["Y: Position(수정 Z Axis), Z: Event(수정 Y Axis)","Y: 출력 Driver·Actuator, Z: 출력 Relay·Compute","Y: 변량 Relay, Z: 변량 Actuator"],"Y Event, State or Presence / Relay, Compute, Convert; Z Position, Dimension / Driver, Actuator, Unclassified Final Control Element","4장 p6"),
+Q("검출부·조절부·조작부의 계기신호가 서로 다를 때 신호를 바꾸기 위해 사용하는 것은?","변환기",["지시계","검출기","경보기"],"검출부(검출신호) → 조절부(비교/판단결과) → 조작부. 각 계기신호가 서로 다르면 변환기를 사용하여 신호를 변환한다.","4장 p8"),
+Q("신호변환 약어로 옳은 것은?","E 전기·전압, I 전류, P 공기압, H 유압, A 아날로그, D 디지털",["E 전류, I 전압, P 공기압, H 유압, A 디지털, D 아날로그","E 전압, I 공기압, P 전류, H 유압, A 아날로그, D 디지털","E 전압, I 전류, P 유압, H 공기압, A 아날로그, D 디지털"],"E Electricity/Voltage, I Current, P Pneumaticity, H Hydraulic Pressure, A Analogue, D Digital","4장 p9"),
+Q("{B:PY/01} 옆에 I/P가 표시된 계기에 대한 설명으로 옳은 것은?","압력변환기(혹은 전/공변환기)로, 전류신호를 공기압 신호로 변환한다. I/P 로도 표시할 수 있다",["공기압 신호를 전류신호로 바꾸는 계기","압력을 검출하는 계기","압력을 지시하고 조절하는 계기"],"I/P는 전류(Current)를 공기압(Pneumatic) 신호로 변환한다.","4장 p10"),
+...[["유압 신호","H","h"],["공기압 신호","A","a"],["전기 신호","E","e"],["세관","X","x"],["도로가 있는 방사","R","r"]].flatMap(([n,k1,k2],i,A)=>[k1,k2].map((k,j)=>Q(`다음 계기신호용 그림기호 {S:${k}} 가 나타내는 것은?`,n,A.map(x=>x[0]).filter(x=>x!=n).sort(()=>Math.random()-.5).slice(0,3),`${n}: 그림기호1(${k1}, 주로 사용)과 그림기호2(${k2})가 있다.`,"4장 p11"))),
+Q("{D} 구성도의 설명으로 옳은 것은?","전기신호가 전류/공기압 신호변환기(I/P)에서 공기압 신호로 바뀌어 조절밸브를 동작시킨다",["공기압 신호가 I/P에서 전기신호로 바뀌어 조절밸브를 동작시킨다","전기신호가 그대로 조절밸브를 동작시킨다","I/P는 조절밸브의 유량을 측정한다"],"전류·공기압 신호변환기와 조절밸브 연결: 전기신호(E) → I/P → 공기압 신호(A) → 조절밸브","4장 p11"),
+Q("온도제어 Loop와 유량제어 Loop의 역할로 옳은 것은?","온도제어: Tank 내 입력된 냉수를 온수로 생성 / 유량제어: 생산된 온수를 일정량 배출",["온도제어: 생산된 온수를 일정량 배출 / 유량제어: 냉수를 온수로 생성","온도제어와 유량제어 모두 Steam을 배출한다","온도제어: 냉수 유입량 조절 / 유량제어: Steam 온도 조절"],"온도제어는 Steam으로 Tank 내 냉수를 온수로 만들고, 유량제어는 만들어진 온수를 일정량 내보낸다.","4장 p13"),
+...[["TE","01","온도검출기","냉수온도 검출"],["TT","01","온도전송기","검출한 온도를 전송"],["TIC","01","온도지시조절계","목표온도와 현재온도를 비교하여 제어동작을 수행하고 전기신호로 전달"],["PY","01","전기/공기압 변환기(I/P)","전기신호를 공기압 신호로 변환"],["TV","01","온도조절밸브","공기압 신호로 밸브 동작을 지시받아 Steam 유량을 조절"],["FE","02","유량검출기(오리피스)","배관 내 유량 검출"],["FT","02","유량전송기","검출한 유량을 전송"],["FIC","02","유량지시조절계","목표유량과 현재 측정유량을 비교하여 제어동작 수행"],["PY","02","전기/공기압 변환기(I/P)","전기신호를 공기압 신호로 변환"],["FV","02","유량제어밸브","온수 배출 배관의 유량을 제어"]].map(([a,b,n,d],i,A)=>Q(`온도·유량제어 Loop에서 {B:${a}/${b}} 계기의 명칭과 역할은?`,`${n}: ${d}`,A.filter(x=>x[2]!=n&&x[1]!=b||x[2]!=n&&x[0]!=a).sort(()=>Math.random()-.5).slice(0,3).map(x=>`${x[2]}: ${x[3]}`),`${a}-${b} ${n}. ${d}.`,"4장 p13~17")),
+Q("온도제어 Loop에서 신호가 흐르는 순서로 옳은 것은?","{B:TE/01} 검출 → {B:TT/01} 전송 → {B:TIC/01} 비교·제어동작(전기신호) → {B:PY/01} I/P 변환 → {B:TV/01} 온도조절밸브",["{B:TIC/01} → {B:TE/01} → {B:TT/01} → {B:TV/01} → {B:PY/01}","{B:TT/01} → {B:TE/01} → {B:PY/01} → {B:TIC/01} → {B:TV/01}","{B:TE/01} → {B:TIC/01} → {B:TT/01} → {B:PY/01} → {B:TV/01}"],"냉수온도 검출 → 전송 → 목표온도와 비교·제어동작 → 전기신호를 공기압 신호로 변환 → 밸브 동작 지시","4장 p14~15"),
+Q("유량제어 Loop에서 신호가 흐르는 순서로 옳은 것은?","{B:FE/02} 검출 → {B:FT/02} 전송 → {B:FIC/02} 비교·제어동작 → {B:PY/02} I/P 변환 → {B:FV/02} 유량제어밸브",["{B:FIC/02} → {B:FE/02} → {B:FT/02} → {B:FV/02} → {B:PY/02}","{B:FT/02} → {B:FE/02} → {B:PY/02} → {B:FIC/02} → {B:FV/02}","{B:FE/02} → {B:FIC/02} → {B:FT/02} → {B:PY/02} → {B:FV/02}"],"오리피스(FE)로 검출 → 유량전송기(FT) → 유량지시조절계(FIC) → I/P(PY) → 유량제어밸브(FV)","4장 p17"),
+Q("입력 Steam의 유량이 변동하면 Tank 내 어떤 영향이 생기는가?","Tank 내 물의 온도에 영향을 준다",["Tank 내 냉수의 유입량이 변한다","온수 배출 유량이 직접 변한다","Tank 내 압력만 변한다"],"Steam의 양은 Tank 내 물의 온도에 영향을 준다. 온도조절밸브가 Steam 유량을 조절한다.","4장 p15"),
+Q("유량제어 Loop는 무엇을 제어하는가?","배관 내의 유량",["Tank 내 온도","배관 내 압력","Steam의 온도"],"유량제어 Loop는 배관 내의 유량 제어이다.","4장 p17~18"),
+Q("계장에 대한 설명으로 옳은 것은?","플랜트를 보다 합리적이고 효율적으로 관리·운전함으로써 생산효과를 높이기 위해 사용한다",["제어기 없이 수동으로 플랜트를 운전하는 기술","설비의 외관을 개선하는 기술","생산 속도를 줄여 안전성을 확보하는 기술"],"계장의 목적은 플랜트의 합리적이고 효율적인 관리·운전을 통한 생산효과 향상이다.","5장 p1"),
+Q("계장의 목적으로 옳지 않은 것은?","연료·원료 사용 최대화로 생산량 증대",["생산현장의 정확한 감시·제어로 제품의 균일한 품질유지","자동화를 통한 생산성 향상","공해방지와 법적규제에 대응"],"6가지: 균일한 품질유지, 연료·원료 사용 최소화(경제적 운전), 자동화로 생산성 향상, 현장 감시·조절로 사고방지와 안전성 향상, 사람이 작업하기 곤란한 지역의 운전가능, 공해방지와 법적규제 대응","5장 p1"),
+Q("계장의 직접적인 효과가 아닌 것은?","근로의욕 향상",["제품의 균일한 품질 유지","원료와 에너지의 절감","원격측정 및 제어 가능"],"직접: 균일한 품질, 원료·에너지 절감, 생산성 향상, 원격측정 및 제어. 간접: 공정개선 자료 수집, 사고예방과 적절한 처리, 근로의욕 향상","5장 p2"),
+Q("계장의 간접적인 효과로 옳은 것은?","공정개선에 필요한 자료 수집, 사고예방과 적절한 처리, 근로의욕 향상",["생산성의 향상, 원료와 에너지의 절감","제품의 균일한 품질 유지, 원격측정 및 제어","초기 투자비 감소, 정비요원 감축"],"간접적인 효과는 자료 수집, 사고예방과 처리, 근로의욕 향상이다.","5장 p2"),
+Q("계장을 실시할 때의 단점(필요사항)으로 옳은 것은?","계기·시스템 채용으로 초기 투자비가 증가하고, 유지보수를 위한 우수 정비요원 증원이 필요하다",["초기 투자비가 감소한다","유지보수가 필요 없다","정비요원이 줄어든다"],"공장 초기에는 꼭 필요한 부분만 계장을 채용·가동한 뒤 점진적으로 확대하기도 한다.","5장 p2"),
+Q("계장 도입 방식으로 슬라이드에서 제시된 것은?","공장 초기에 꼭 필요한 부분만 채용·가동 후 점진적으로 확대",["처음부터 전 공정에 한 번에 전면 도입","도입 없이 수동 운전 유지","가동 후 모든 계장을 철거"],"초기 투자비 부담을 줄이기 위해 필요한 부분부터 채용한다.","5장 p2")
+];
+const sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const app=document.getElementById("app");let Z=[],i=0,sc=0,bad=[];
+function home(){app.innerHTML=`<h1>P&ID도면실무 CBT</h1><div class="c"><div class="s">범위: 2·3·4·5장 (4장 p12, p16 제외)</div><p>총 ${L.length}문항 · 4지선다 · 문제마다 해설과 출처 표시</p><button class="p" onclick="go(L)">전체 풀기</button><button class="p" onclick="go(L.filter(x=>x.s[0]==='2'))">2장만</button><button class="p" onclick="go(L.filter(x=>x.s[0]==='3'))">3장만</button><button class="p" onclick="go(L.filter(x=>x.s[0]==='4'))">4장만</button><button class="p" onclick="go(L.filter(x=>x.s[0]==='5'))">5장만</button></div>`}
+function go(a){Z=sh(a);i=0;sc=0;bad=[];show()}
+function show(){if(i>=Z.length)return end();const q=Z[i],o=sh([q.a,...q.w]);app.innerHTML=`<div class="bar"><i style="width:${i/Z.length*100}%"></i></div><div class="s">${i+1} / ${Z.length} · ${q.s}</div><div class="c"><div class="q">${T(q.q)}</div>${o.map((t,k)=>`<button data-k="${k}">${T(t)}</button>`).join("")}<div id="r"></div></div>`;
+app.querySelectorAll("button").forEach((b,k)=>b.onclick=()=>{if(app.dataset.d)return;app.dataset.d=1;const r=o[k]===q.a;if(r)sc++;else bad.push(q);app.querySelectorAll("button").forEach((x,j)=>{if(o[j]===q.a)x.classList.add("ok");else if(j===k)x.classList.add("no")});document.getElementById("r").innerHTML=`<div class="ex"><b>${r?"정답":"오답"}</b><br>${T(q.e)}</div><button class="p" onclick="nx()">${i+1<Z.length?"다음 문제":"결과 보기"}</button>`});delete app.dataset.d}
+function nx(){i++;delete app.dataset.d;show();scrollTo(0,0)}
+function end(){app.innerHTML=`<h1>결과</h1><div class="c"><div class="q">${sc} / ${Z.length} 정답</div><p class="s">틀린 문제 ${bad.length}개</p>${bad.length?`<button class="p" onclick="go(bad.slice())">틀린 문제만 다시 풀기</button>`:""}<button class="p" onclick="home()">처음으로</button></div>`}
+home();
+</script></body></html>
